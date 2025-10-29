@@ -1,0 +1,335 @@
+{
+  "description": "Test cases for Entity CRUD Operations API",
+  "baseUrl": "http://localhost:8080/api/virtual-datastore",
+  "prerequisites": [
+    {
+      "name": "Create test store",
+      "method": "POST",
+      "endpoint": "/stores",
+      "body": {
+        "name": "ecommerce-store"
+      }
+    },
+    {
+      "name": "Register Product entity",
+      "method": "POST",
+      "endpoint": "/stores/ecommerce-store/entities",
+      "body": {
+        "entityName": "Product",
+        "properties": {
+          "name": {"type": "string", "nullable": false},
+          "price": {"type": "bigdecimal", "nullable": false},
+          "description": {"type": "string", "nullable": true},
+          "category": {"type": "string", "nullable": true},
+          "inStock": {"type": "boolean", "nullable": false},
+          "quantity": {"type": "integer", "nullable": false}
+        }
+      }
+    },
+    {
+      "name": "Register Customer entity",
+      "method": "POST",
+      "endpoint": "/stores/ecommerce-store/entities",
+      "body": {
+        "entityName": "Customer",
+        "properties": {
+          "firstName": {"type": "string", "nullable": false},
+          "lastName": {"type": "string", "nullable": false},
+          "email": {"type": "string", "nullable": false},
+          "phone": {"type": "string", "nullable": true},
+          "address": {"type": "string", "nullable": true}
+        }
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "Create Product Entity",
+      "method": "POST",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "iPhone 15 Pro",
+        "price": "999.99",
+        "description": "Latest iPhone with advanced camera system",
+        "category": "Electronics",
+        "inStock": true,
+        "quantity": 50
+      },
+      "expectedResponse": {
+        "message": "Entity created successfully",
+        "entity": {
+          "id": "uuid",
+          "name": "iPhone 15 Pro",
+          "price": "999.99",
+          "description": "Latest iPhone with advanced camera system",
+          "category": "Electronics",
+          "inStock": true,
+          "quantity": 50
+        }
+      }
+    },
+    {
+      "name": "Create Product with Custom ID",
+      "method": "POST",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "name": "Samsung Galaxy S24",
+        "price": "899.99",
+        "description": "Premium Android smartphone",
+        "category": "Electronics",
+        "inStock": true,
+        "quantity": 30
+      },
+      "expectedResponse": {
+        "message": "Entity created successfully",
+        "entity": {
+          "id": "550e8400-e29b-41d4-a716-446655440000",
+          "name": "Samsung Galaxy S24",
+          "price": "899.99",
+          "description": "Premium Android smartphone",
+          "category": "Electronics",
+          "inStock": true,
+          "quantity": 30
+        }
+      }
+    },
+    {
+      "name": "Create Customer Entity",
+      "method": "POST",
+      "endpoint": "/stores/ecommerce-store/entities/Customer/data",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "firstName": "John",
+        "lastName": "Doe",
+        "email": "john.doe@example.com",
+        "phone": "+1-555-0123",
+        "address": "123 Main St, New York, NY 10001"
+      },
+      "expectedResponse": {
+        "message": "Entity created successfully",
+        "entity": {
+          "id": "uuid",
+          "firstName": "John",
+          "lastName": "Doe",
+          "email": "john.doe@example.com",
+          "phone": "+1-555-0123",
+          "address": "123 Main St, New York, NY 10001"
+        }
+      }
+    },
+    {
+      "name": "Create Multiple Products",
+      "method": "POST",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "MacBook Pro M3",
+        "price": "1999.99",
+        "description": "Professional laptop for developers",
+        "category": "Computers",
+        "inStock": true,
+        "quantity": 15
+      },
+      "expectedResponse": {
+        "message": "Entity created successfully",
+        "entity": {
+          "id": "uuid",
+          "name": "MacBook Pro M3",
+          "price": "1999.99",
+          "description": "Professional laptop for developers",
+          "category": "Computers",
+          "inStock": true,
+          "quantity": 15
+        }
+      }
+    },
+    {
+      "name": "Load All Products",
+      "method": "GET",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data",
+      "expectedResponse": {
+        "entities": [
+          {
+            "id": "uuid",
+            "name": "iPhone 15 Pro",
+            "price": "999.99",
+            "description": "Latest iPhone with advanced camera system",
+            "category": "Electronics",
+            "inStock": true,
+            "quantity": 50
+          },
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "name": "Samsung Galaxy S24",
+            "price": "899.99",
+            "description": "Premium Android smartphone",
+            "category": "Electronics",
+            "inStock": true,
+            "quantity": 30
+          },
+          {
+            "id": "uuid",
+            "name": "MacBook Pro M3",
+            "price": "1999.99",
+            "description": "Professional laptop for developers",
+            "category": "Computers",
+            "inStock": true,
+            "quantity": 15
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "Load All Customers",
+      "method": "GET",
+      "endpoint": "/stores/ecommerce-store/entities/Customer/data",
+      "expectedResponse": {
+        "entities": [
+          {
+            "id": "uuid",
+            "firstName": "John",
+            "lastName": "Doe",
+            "email": "john.doe@example.com",
+            "phone": "+1-555-0123",
+            "address": "123 Main St, New York, NY 10001"
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "Load Single Product by ID",
+      "method": "GET",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data/550e8400-e29b-41d4-a716-446655440000",
+      "expectedResponse": {
+        "entity": {
+          "id": "550e8400-e29b-41d4-a716-446655440000",
+          "name": "Samsung Galaxy S24",
+          "price": "899.99",
+          "description": "Premium Android smartphone",
+          "category": "Electronics",
+          "inStock": true,
+          "quantity": 30
+        }
+      }
+    },
+    {
+      "name": "Load Non-existent Product",
+      "method": "GET",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data/00000000-0000-0000-0000-000000000000",
+      "expectedResponse": "404 Not Found"
+    },
+    {
+      "name": "Update Product",
+      "method": "PUT",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data/550e8400-e29b-41d4-a716-446655440000",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "price": "849.99",
+        "quantity": 25,
+        "description": "Updated: Premium Android smartphone with latest features"
+      },
+      "expectedResponse": {
+        "message": "Entity updated successfully",
+        "entity": {
+          "id": "550e8400-e29b-41d4-a716-446655440000",
+          "name": "Samsung Galaxy S24",
+          "price": "849.99",
+          "description": "Updated: Premium Android smartphone with latest features",
+          "category": "Electronics",
+          "inStock": true,
+          "quantity": 25
+        }
+      }
+    },
+    {
+      "name": "Update Non-existent Product",
+      "method": "PUT",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data/00000000-0000-0000-0000-000000000000",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "price": "999.99"
+      },
+      "expectedResponse": {
+        "error": "Store not found: ecommerce-store"
+      }
+    },
+    {
+      "name": "Delete Product",
+      "method": "DELETE",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data/550e8400-e29b-41d4-a716-446655440000",
+      "expectedResponse": {
+        "message": "Entity deleted successfully",
+        "storeName": "ecommerce-store",
+        "entityName": "Product",
+        "id": "550e8400-e29b-41d4-a716-446655440000"
+      }
+    },
+    {
+      "name": "Delete Non-existent Product",
+      "method": "DELETE",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data/00000000-0000-0000-0000-000000000000",
+      "expectedResponse": {
+        "message": "Entity deleted successfully",
+        "storeName": "ecommerce-store",
+        "entityName": "Product",
+        "id": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    {
+      "name": "Verify Product Deleted",
+      "method": "GET",
+      "endpoint": "/stores/ecommerce-store/entities/Product/data",
+      "expectedResponse": {
+        "entities": [
+          {
+            "id": "uuid",
+            "name": "iPhone 15 Pro",
+            "price": "999.99",
+            "description": "Latest iPhone with advanced camera system",
+            "category": "Electronics",
+            "inStock": true,
+            "quantity": 50
+          },
+          {
+            "id": "uuid",
+            "name": "MacBook Pro M3",
+            "price": "1999.99",
+            "description": "Professional laptop for developers",
+            "category": "Computers",
+            "inStock": true,
+            "quantity": 15
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "Get Store Statistics After Operations",
+      "method": "GET",
+      "endpoint": "/stores/ecommerce-store/statistics",
+      "expectedResponse": {
+        "statistics": {
+          "Product": 2,
+          "Customer": 1
+        }
+      }
+    }
+  ]
+}

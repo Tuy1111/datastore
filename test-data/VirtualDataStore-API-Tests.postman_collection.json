@@ -1,0 +1,492 @@
+{
+  "info": {
+    "name": "Virtual DataStore API Tests",
+    "description": "Complete test suite for Virtual DataStore REST API",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Store Management",
+      "item": [
+        {
+          "name": "Create Store - Success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"test-store-1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Store - Empty Name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Stores",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stores",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Store Statistics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stores/test-store-1/statistics",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "test-store-1", "statistics"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Store",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/stores/test-store-1",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "test-store-1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Entity Definition Management",
+      "item": [
+        {
+          "name": "Register Product Entity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entityName\": \"Product\",\n  \"properties\": {\n    \"name\": {\n      \"type\": \"string\",\n      \"nullable\": false\n    },\n    \"price\": {\n      \"type\": \"bigdecimal\",\n      \"nullable\": false\n    },\n    \"description\": {\n      \"type\": \"string\",\n      \"nullable\": true\n    },\n    \"category\": {\n      \"type\": \"string\",\n      \"nullable\": true\n    },\n    \"inStock\": {\n      \"type\": \"boolean\",\n      \"nullable\": false\n    },\n    \"quantity\": {\n      \"type\": \"integer\",\n      \"nullable\": false\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/test-store/entities",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "test-store", "entities"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Customer Entity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entityName\": \"Customer\",\n  \"properties\": {\n    \"firstName\": {\n      \"type\": \"string\",\n      \"nullable\": false\n    },\n    \"lastName\": {\n      \"type\": \"string\",\n      \"nullable\": false\n    },\n    \"email\": {\n      \"type\": \"string\",\n      \"nullable\": false\n    },\n    \"phone\": {\n      \"type\": \"string\",\n      \"nullable\": true\n    },\n    \"address\": {\n      \"type\": \"string\",\n      \"nullable\": true\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/test-store/entities",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "test-store", "entities"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Entity Definition",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stores/test-store/entities/Product/definition",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "test-store", "entities", "Product", "definition"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Entity Definitions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stores/test-store/entities",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "test-store", "entities"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Entity Definition",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/stores/test-store/entities/Customer",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "test-store", "entities", "Customer"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Entity CRUD Operations",
+      "item": [
+        {
+          "name": "Create Product Entity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"iPhone 15 Pro\",\n  \"price\": \"999.99\",\n  \"description\": \"Latest iPhone with advanced camera system\",\n  \"category\": \"Electronics\",\n  \"inStock\": true,\n  \"quantity\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/ecommerce-store/entities/Product/data",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "ecommerce-store", "entities", "Product", "data"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Customer Entity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"+1-555-0123\",\n  \"address\": \"123 Main St, New York, NY 10001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/ecommerce-store/entities/Customer/data",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "ecommerce-store", "entities", "Customer", "data"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Load All Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stores/ecommerce-store/entities/Product/data",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "ecommerce-store", "entities", "Product", "data"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Load Single Product by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stores/ecommerce-store/entities/Product/data/550e8400-e29b-41d4-a716-446655440000",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "ecommerce-store", "entities", "Product", "data", "550e8400-e29b-41d4-a716-446655440000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"849.99\",\n  \"quantity\": 25,\n  \"description\": \"Updated: Premium Android smartphone with latest features\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/ecommerce-store/entities/Product/data/550e8400-e29b-41d4-a716-446655440000",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "ecommerce-store", "entities", "Product", "data", "550e8400-e29b-41d4-a716-446655440000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/stores/ecommerce-store/entities/Product/data/550e8400-e29b-41d4-a716-446655440000",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "ecommerce-store", "entities", "Product", "data", "550e8400-e29b-41d4-a716-446655440000"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Import and Query Operations",
+      "item": [
+        {
+          "name": "Import JSON Data - Array of Products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"name\": \"HP Pavilion\",\n    \"price\": \"799.99\",\n    \"description\": \"Budget-friendly laptop\",\n    \"category\": \"Laptops\",\n    \"inStock\": true,\n    \"quantity\": 15\n  },\n  {\n    \"name\": \"Lenovo ThinkPad\",\n    \"price\": \"1499.99\",\n    \"description\": \"Business laptop\",\n    \"category\": \"Laptops\",\n    \"inStock\": true,\n    \"quantity\": 10\n  },\n  {\n    \"name\": \"ASUS ROG Gaming\",\n    \"price\": \"1999.99\",\n    \"description\": \"High-performance gaming laptop\",\n    \"category\": \"Gaming\",\n    \"inStock\": false,\n    \"quantity\": 0\n  }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/import-test-store/entities/Product/import/json",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "import-test-store", "entities", "Product", "import", "json"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Import from URL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://jsonplaceholder.typicode.com/users\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/import-test-store/entities/Customer/import/url",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "import-test-store", "entities", "Customer", "import", "url"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Query Products - All",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/import-test-store/entities/Product/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "import-test-store", "entities", "Product", "query"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Query Products - Filter by Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Laptops\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/import-test-store/entities/Product/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "import-test-store", "entities", "Product", "query"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Query Products - Multiple Filters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Laptops\",\n  \"inStock\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/import-test-store/entities/Product/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "import-test-store", "entities", "Product", "query"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Aggregation Operations",
+      "item": [
+        {
+          "name": "Aggregate Orders and Customers - Basic Join",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entities\": [\"Order\", \"Customer\"],\n  \"joinKey\": \"customerId\",\n  \"select\": {\n    \"Order\": \"orderNumber,totalAmount,status\",\n    \"Customer\": \"firstName,lastName,email\"\n  },\n  \"filters\": {}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/aggregation-store/aggregate",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "aggregation-store", "aggregate"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Aggregate Orders and Customers - Filter by Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entities\": [\"Order\", \"Customer\"],\n  \"joinKey\": \"customerId\",\n  \"select\": {\n    \"Order\": \"orderNumber,totalAmount,status\",\n    \"Customer\": \"firstName,lastName,city\"\n  },\n  \"filters\": {\n    \"status\": \"COMPLETED\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/aggregation-store/aggregate",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "aggregation-store", "aggregate"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Aggregate Orders and Customers - Multiple Filters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entities\": [\"Order\", \"Customer\"],\n  \"joinKey\": \"customerId\",\n  \"select\": {\n    \"Order\": \"orderNumber,totalAmount,status\",\n    \"Customer\": \"firstName,lastName,email,city\"\n  },\n  \"filters\": {\n    \"status\": \"COMPLETED\",\n    \"city\": \"New York\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stores/aggregation-store/aggregate",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "aggregation-store", "aggregate"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/virtual-datastore",
+      "type": "string"
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "description": "JSON Examples for Virtual DataStore UI Testing",
+  "examples": {
+    "storeName": "ecommerce-store",
+    "entityName": "Product",
+    "entityJson": {
+      "name": {
+        "type": "string",
+        "nullable": false
+      },
+      "price": {
+        "type": "bigdecimal",
+        "nullable": false
+      },
+      "description": {
+        "type": "string",
+        "nullable": true
+      },
+      "category": {
+        "type": "string",
+        "nullable": true
+      },
+      "inStock": {
+        "type": "boolean",
+        "nullable": false
+      },
+      "quantity": {
+        "type": "integer",
+        "nullable": false
+      }
+    },
+    "aggregateEntities": "Order,Customer",
+    "joinKey": "customerId",
+    "selectMappingJson": {
+      "orderNumber": "Order.orderNumber",
+      "totalAmount": "Order.totalAmount",
+      "status": "Order.status",
+      "customerName": "Customer.firstName",
+      "customerEmail": "Customer.email",
+      "customerCity": "Customer.city"
+    },
+    "filtersJson": {
+      "Order.status": "COMPLETED",
+      "Customer.city": "New York"
+    }
+  },
+  "testScenarios": [
+    {
+      "name": "E-commerce Store Setup",
+      "storeName": "ecommerce-store",
+      "entities": [
+        {
+          "entityName": "Product",
+          "entityJson": {
+            "name": {"type": "string", "nullable": false},
+            "price": {"type": "bigdecimal", "nullable": false},
+            "description": {"type": "string", "nullable": true},
+            "category": {"type": "string", "nullable": true},
+            "inStock": {"type": "boolean", "nullable": false},
+            "quantity": {"type": "integer", "nullable": false}
+          }
+        },
+        {
+          "entityName": "Customer",
+          "entityJson": {
+            "firstName": {"type": "string", "nullable": false},
+            "lastName": {"type": "string", "nullable": false},
+            "email": {"type": "string", "nullable": false},
+            "phone": {"type": "string", "nullable": true},
+            "city": {"type": "string", "nullable": true},
+            "country": {"type": "string", "nullable": true}
+          }
+        },
+        {
+          "entityName": "Order",
+          "entityJson": {
+            "orderNumber": {"type": "string", "nullable": false},
+            "customerId": {"type": "uuid", "nullable": false},
+            "orderDate": {"type": "localdatetime", "nullable": false},
+            "totalAmount": {"type": "bigdecimal", "nullable": false},
+            "status": {"type": "string", "nullable": false},
+            "notes": {"type": "string", "nullable": true}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order-Customer Aggregation",
+      "aggregateEntities": "Order,Customer",
+      "joinKey": "customerId",
+      "selectMappingJson": {
+        "orderNumber": "Order.orderNumber",
+        "totalAmount": "Order.totalAmount",
+        "status": "Order.status",
+        "orderDate": "Order.orderDate",
+        "customerName": "Customer.firstName",
+        "customerEmail": "Customer.email",
+        "customerCity": "Customer.city",
+        "customerPhone": "Customer.phone"
+      },
+      "filtersJson": {
+        "Order.status": "COMPLETED"
+      }
+    },
+    {
+      "name": "Order-Customer Aggregation with City Filter",
+      "aggregateEntities": "Order,Customer",
+      "joinKey": "customerId",
+      "selectMappingJson": {
+        "orderNumber": "Order.orderNumber",
+        "totalAmount": "Order.totalAmount",
+        "status": "Order.status",
+        "customerName": "Customer.firstName",
+        "customerEmail": "Customer.email",
+        "customerCity": "Customer.city"
+      },
+      "filtersJson": {
+        "Order.status": "COMPLETED",
+        "Customer.city": "New York"
+      }
+    },
+    {
+      "name": "Product Analysis",
+      "aggregateEntities": "Product",
+      "joinKey": "id",
+      "selectMappingJson": {
+        "productName": "Product.name",
+        "productPrice": "Product.price",
+        "productCategory": "Product.category",
+        "inStock": "Product.inStock",
+        "quantity": "Product.quantity"
+      },
+      "filtersJson": {
+        "Product.inStock": true,
+        "Product.category": "Electronics"
+      }
+    },
+    {
+      "name": "All Orders with Customer Info",
+      "aggregateEntities": "Order,Customer",
+      "joinKey": "customerId",
+      "selectMappingJson": {
+        "orderNumber": "Order.orderNumber",
+        "totalAmount": "Order.totalAmount",
+        "status": "Order.status",
+        "orderDate": "Order.orderDate",
+        "notes": "Order.notes",
+        "customerFirstName": "Customer.firstName",
+        "customerLastName": "Customer.lastName",
+        "customerEmail": "Customer.email",
+        "customerPhone": "Customer.phone",
+        "customerCity": "Customer.city",
+        "customerCountry": "Customer.country"
+      },
+      "filtersJson": {}
+    }
+  ],
+  "sampleData": {
+    "products": [
+      {
+        "name": "iPhone 15 Pro",
+        "price": "999.99",
+        "description": "Latest iPhone with advanced camera system",
+        "category": "Electronics",
+        "inStock": true,
+        "quantity": 50
+      },
+      {
+        "name": "Samsung Galaxy S24",
+        "price": "899.99",
+        "description": "Premium Android smartphone",
+        "category": "Electronics",
+        "inStock": true,
+        "quantity": 30
+      },
+      {
+        "name": "MacBook Pro M3",
+        "price": "1999.99",
+        "description": "Professional laptop for developers",
+        "category": "Computers",
+        "inStock": true,
+        "quantity": 15
+      }
+    ],
+    "customers": [
+      {
+        "firstName": "John",
+        "lastName": "Doe",
+        "email": "john.doe@example.com",
+        "phone": "+1-555-0123",
+        "city": "New York",
+        "country": "USA"
+      },
+      {
+        "firstName": "Jane",
+        "lastName": "Smith",
+        "email": "jane.smith@example.com",
+        "phone": "+1-555-0124",
+        "city": "Los Angeles",
+        "country": "USA"
+      },
+      {
+        "firstName": "Bob",
+        "lastName": "Johnson",
+        "email": "bob.johnson@example.com",
+        "phone": "+1-555-0125",
+        "city": "Chicago",
+        "country": "USA"
+      }
+    ],
+    "orders": [
+      {
+        "orderNumber": "ORD-001",
+        "customerId": "customer-1",
+        "orderDate": "2024-01-15T10:30:00",
+        "totalAmount": "1299.99",
+        "status": "COMPLETED",
+        "notes": "Express delivery"
+      },
+      {
+        "orderNumber": "ORD-002",
+        "customerId": "customer-2",
+        "orderDate": "2024-01-16T14:20:00",
+        "totalAmount": "699.99",
+        "status": "PENDING",
+        "notes": "Standard delivery"
+      },
+      {
+        "orderNumber": "ORD-003",
+        "customerId": "customer-1",
+        "orderDate": "2024-01-17T09:15:00",
+        "totalAmount": "1999.98",
+        "status": "COMPLETED",
+        "notes": "Bulk order"
+      }
+    ]
+  },
+  "quickCopyExamples": {
+    "storeName": "ecommerce-store",
+    "entityName": "Product",
+    "entityJson": "{\n  \"name\": {\"type\": \"string\", \"nullable\": false},\n  \"price\": {\"type\": \"bigdecimal\", \"nullable\": false},\n  \"description\": {\"type\": \"string\", \"nullable\": true},\n  \"category\": {\"type\": \"string\", \"nullable\": true},\n  \"inStock\": {\"type\": \"boolean\", \"nullable\": false},\n  \"quantity\": {\"type\": \"integer\", \"nullable\": false}\n}",
+    "aggregateEntities": "Order,Customer",
+    "joinKey": "customerId",
+    "selectMappingJson": "{\n  \"orderNumber\": \"Order.orderNumber\",\n  \"totalAmount\": \"Order.totalAmount\",\n  \"status\": \"Order.status\",\n  \"customerName\": \"Customer.firstName\",\n  \"customerEmail\": \"Customer.email\",\n  \"customerCity\": \"Customer.city\"\n}",
+    "filtersJson": "{\n  \"Order.status\": \"COMPLETED\",\n  \"Customer.city\": \"New York\"\n}"
+  }
+}

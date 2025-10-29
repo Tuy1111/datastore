@@ -1,0 +1,443 @@
+{
+  "description": "Test cases for Import and Query Operations API",
+  "baseUrl": "http://localhost:8080/api/virtual-datastore",
+  "prerequisites": [
+    {
+      "name": "Create test store",
+      "method": "POST",
+      "endpoint": "/stores",
+      "body": {
+        "name": "import-test-store"
+      }
+    },
+    {
+      "name": "Register Product entity",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities",
+      "body": {
+        "entityName": "Product",
+        "properties": {
+          "name": {"type": "string", "nullable": false},
+          "price": {"type": "bigdecimal", "nullable": false},
+          "description": {"type": "string", "nullable": true},
+          "category": {"type": "string", "nullable": true},
+          "inStock": {"type": "boolean", "nullable": false},
+          "quantity": {"type": "integer", "nullable": false}
+        }
+      }
+    },
+    {
+      "name": "Register Customer entity",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities",
+      "body": {
+        "entityName": "Customer",
+        "properties": {
+          "firstName": {"type": "string", "nullable": false},
+          "lastName": {"type": "string", "nullable": false},
+          "email": {"type": "string", "nullable": false},
+          "phone": {"type": "string", "nullable": true},
+          "city": {"type": "string", "nullable": true},
+          "country": {"type": "string", "nullable": true}
+        }
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "Import JSON Data - Single Product",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Product/import/json",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Dell XPS 13",
+        "price": "1299.99",
+        "description": "Ultrabook with 13-inch display",
+        "category": "Laptops",
+        "inStock": true,
+        "quantity": 20
+      },
+      "expectedResponse": {
+        "message": "Data imported successfully",
+        "importedCount": 1,
+        "entityName": "Product"
+      }
+    },
+    {
+      "name": "Import JSON Data - Array of Products",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Product/import/json",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": [
+        {
+          "name": "HP Pavilion",
+          "price": "799.99",
+          "description": "Budget-friendly laptop",
+          "category": "Laptops",
+          "inStock": true,
+          "quantity": 15
+        },
+        {
+          "name": "Lenovo ThinkPad",
+          "price": "1499.99",
+          "description": "Business laptop",
+          "category": "Laptops",
+          "inStock": true,
+          "quantity": 10
+        },
+        {
+          "name": "ASUS ROG Gaming",
+          "price": "1999.99",
+          "description": "High-performance gaming laptop",
+          "category": "Gaming",
+          "inStock": false,
+          "quantity": 0
+        }
+      ],
+      "expectedResponse": {
+        "message": "Data imported successfully",
+        "importedCount": 3,
+        "entityName": "Product"
+      }
+    },
+    {
+      "name": "Import JSON Data - Customers",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Customer/import/json",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": [
+        {
+          "firstName": "Alice",
+          "lastName": "Johnson",
+          "email": "alice.johnson@email.com",
+          "phone": "+1-555-0101",
+          "city": "New York",
+          "country": "USA"
+        },
+        {
+          "firstName": "Bob",
+          "lastName": "Smith",
+          "email": "bob.smith@email.com",
+          "phone": "+1-555-0102",
+          "city": "Los Angeles",
+          "country": "USA"
+        },
+        {
+          "firstName": "Carol",
+          "lastName": "Davis",
+          "email": "carol.davis@email.com",
+          "phone": "+1-555-0103",
+          "city": "Chicago",
+          "country": "USA"
+        }
+      ],
+      "expectedResponse": {
+        "message": "Data imported successfully",
+        "importedCount": 3,
+        "entityName": "Customer"
+      }
+    },
+    {
+      "name": "Import from URL - JSONPlaceholder Users",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Customer/import/url",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "url": "https://jsonplaceholder.typicode.com/users"
+      },
+      "expectedResponse": {
+        "message": "Data imported successfully",
+        "importedCount": 10,
+        "entityName": "Customer"
+      }
+    },
+    {
+      "name": "Import from Invalid URL",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Product/import/url",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "url": "https://invalid-url-that-does-not-exist.com/data"
+      },
+      "expectedResponse": {
+        "error": "Failed to fetch data from URL"
+      }
+    },
+    {
+      "name": "Query Products - All",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Product/query",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {},
+      "expectedResponse": {
+        "entities": [
+          {
+            "id": "uuid",
+            "name": "Dell XPS 13",
+            "price": "1299.99",
+            "description": "Ultrabook with 13-inch display",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 20
+          },
+          {
+            "id": "uuid",
+            "name": "HP Pavilion",
+            "price": "799.99",
+            "description": "Budget-friendly laptop",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 15
+          },
+          {
+            "id": "uuid",
+            "name": "Lenovo ThinkPad",
+            "price": "1499.99",
+            "description": "Business laptop",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 10
+          },
+          {
+            "id": "uuid",
+            "name": "ASUS ROG Gaming",
+            "price": "1999.99",
+            "description": "High-performance gaming laptop",
+            "category": "Gaming",
+            "inStock": false,
+            "quantity": 0
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "name": "Query Products - Filter by Category",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Product/query",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "category": "Laptops"
+      },
+      "expectedResponse": {
+        "entities": [
+          {
+            "id": "uuid",
+            "name": "Dell XPS 13",
+            "price": "1299.99",
+            "description": "Ultrabook with 13-inch display",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 20
+          },
+          {
+            "id": "uuid",
+            "name": "HP Pavilion",
+            "price": "799.99",
+            "description": "Budget-friendly laptop",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 15
+          },
+          {
+            "id": "uuid",
+            "name": "Lenovo ThinkPad",
+            "price": "1499.99",
+            "description": "Business laptop",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 10
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "Query Products - Filter by InStock",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Product/query",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "inStock": true
+      },
+      "expectedResponse": {
+        "entities": [
+          {
+            "id": "uuid",
+            "name": "Dell XPS 13",
+            "price": "1299.99",
+            "description": "Ultrabook with 13-inch display",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 20
+          },
+          {
+            "id": "uuid",
+            "name": "HP Pavilion",
+            "price": "799.99",
+            "description": "Budget-friendly laptop",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 15
+          },
+          {
+            "id": "uuid",
+            "name": "Lenovo ThinkPad",
+            "price": "1499.99",
+            "description": "Business laptop",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 10
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "Query Products - Filter by Name",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Product/query",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Dell XPS 13"
+      },
+      "expectedResponse": {
+        "entities": [
+          {
+            "id": "uuid",
+            "name": "Dell XPS 13",
+            "price": "1299.99",
+            "description": "Ultrabook with 13-inch display",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 20
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "Query Products - Multiple Filters",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Product/query",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "category": "Laptops",
+        "inStock": true
+      },
+      "expectedResponse": {
+        "entities": [
+          {
+            "id": "uuid",
+            "name": "Dell XPS 13",
+            "price": "1299.99",
+            "description": "Ultrabook with 13-inch display",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 20
+          },
+          {
+            "id": "uuid",
+            "name": "HP Pavilion",
+            "price": "799.99",
+            "description": "Budget-friendly laptop",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 15
+          },
+          {
+            "id": "uuid",
+            "name": "Lenovo ThinkPad",
+            "price": "1499.99",
+            "description": "Business laptop",
+            "category": "Laptops",
+            "inStock": true,
+            "quantity": 10
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "Query Customers - All",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Customer/query",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {},
+      "expectedResponse": {
+        "entities": "array",
+        "count": "number"
+      }
+    },
+    {
+      "name": "Query Customers - Filter by City",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/Customer/query",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "city": "New York"
+      },
+      "expectedResponse": {
+        "entities": [
+          {
+            "id": "uuid",
+            "firstName": "Alice",
+            "lastName": "Johnson",
+            "email": "alice.johnson@email.com",
+            "phone": "+1-555-0101",
+            "city": "New York",
+            "country": "USA"
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "Query Non-existent Entity",
+      "method": "POST",
+      "endpoint": "/stores/import-test-store/entities/NonExistent/query",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {},
+      "expectedResponse": {
+        "error": "Store not found: import-test-store"
+      }
+    },
+    {
+      "name": "Get Store Statistics After Import",
+      "method": "GET",
+      "endpoint": "/stores/import-test-store/statistics",
+      "expectedResponse": {
+        "statistics": {
+          "Product": 4,
+          "Customer": "number"
+        }
+      }
+    }
+  ]
+}

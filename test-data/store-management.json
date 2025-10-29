@@ -1,0 +1,135 @@
+{
+  "description": "Test cases for Store Management API",
+  "baseUrl": "http://localhost:8080/api/virtual-datastore",
+  "tests": [
+    {
+      "name": "Create Store - Success",
+      "method": "POST",
+      "endpoint": "/stores",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "test-store-1"
+      },
+      "expectedResponse": {
+        "message": "Store created successfully",
+        "storeName": "test-store-1"
+      }
+    },
+    {
+      "name": "Create Store - Empty Name",
+      "method": "POST",
+      "endpoint": "/stores",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": ""
+      },
+      "expectedResponse": {
+        "error": "Store name is required"
+      }
+    },
+    {
+      "name": "Create Store - Null Name",
+      "method": "POST",
+      "endpoint": "/stores",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": null
+      },
+      "expectedResponse": {
+        "error": "Store name is required"
+      }
+    },
+    {
+      "name": "Create Multiple Stores",
+      "method": "POST",
+      "endpoint": "/stores",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "ecommerce-store"
+      },
+      "expectedResponse": {
+        "message": "Store created successfully",
+        "storeName": "ecommerce-store"
+      }
+    },
+    {
+      "name": "Create Store for Inventory",
+      "method": "POST",
+      "endpoint": "/stores",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "inventory-store"
+      },
+      "expectedResponse": {
+        "message": "Store created successfully",
+        "storeName": "inventory-store"
+      }
+    },
+    {
+      "name": "Get All Stores",
+      "method": "GET",
+      "endpoint": "/stores",
+      "expectedResponse": {
+        "stores": {
+          "test-store-1": {
+            "name": "test-store-1",
+            "entityCounts": {}
+          },
+          "ecommerce-store": {
+            "name": "ecommerce-store",
+            "entityCounts": {}
+          },
+          "inventory-store": {
+            "name": "inventory-store",
+            "entityCounts": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Get Store Statistics",
+      "method": "GET",
+      "endpoint": "/stores/test-store-1/statistics",
+      "expectedResponse": {
+        "statistics": {}
+      }
+    },
+    {
+      "name": "Delete Store",
+      "method": "DELETE",
+      "endpoint": "/stores/test-store-1",
+      "expectedResponse": {
+        "message": "Store deleted successfully",
+        "storeName": "test-store-1"
+      }
+    },
+    {
+      "name": "Delete Non-existent Store",
+      "method": "DELETE",
+      "endpoint": "/stores/non-existent-store",
+      "expectedResponse": {
+        "error": "Store not found: non-existent-store"
+      }
+    },
+    {
+      "name": "Health Check",
+      "method": "GET",
+      "endpoint": "/health",
+      "expectedResponse": {
+        "status": "UP",
+        "service": "Virtual DataStore API",
+        "timestamp": "number"
+      }
+    }
+  ]
+}

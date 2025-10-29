@@ -1,0 +1,513 @@
+{
+  "description": "Test cases for Aggregation Operations API",
+  "baseUrl": "http://localhost:8080/api/virtual-datastore",
+  "prerequisites": [
+    {
+      "name": "Create aggregation test store",
+      "method": "POST",
+      "endpoint": "/stores",
+      "body": {
+        "name": "aggregation-store"
+      }
+    },
+    {
+      "name": "Register Order entity",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/entities",
+      "body": {
+        "entityName": "Order",
+        "properties": {
+          "orderNumber": {"type": "string", "nullable": false},
+          "customerId": {"type": "uuid", "nullable": false},
+          "orderDate": {"type": "localdatetime", "nullable": false},
+          "totalAmount": {"type": "bigdecimal", "nullable": false},
+          "status": {"type": "string", "nullable": false},
+          "notes": {"type": "string", "nullable": true}
+        }
+      }
+    },
+    {
+      "name": "Register Customer entity",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/entities",
+      "body": {
+        "entityName": "Customer",
+        "properties": {
+          "firstName": {"type": "string", "nullable": false},
+          "lastName": {"type": "string", "nullable": false},
+          "email": {"type": "string", "nullable": false},
+          "phone": {"type": "string", "nullable": true},
+          "city": {"type": "string", "nullable": true},
+          "country": {"type": "string", "nullable": true}
+        }
+      }
+    },
+    {
+      "name": "Register Product entity",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/entities",
+      "body": {
+        "entityName": "Product",
+        "properties": {
+          "name": {"type": "string", "nullable": false},
+          "price": {"type": "bigdecimal", "nullable": false},
+          "category": {"type": "string", "nullable": true},
+          "inStock": {"type": "boolean", "nullable": false}
+        }
+      }
+    },
+    {
+      "name": "Create sample customers",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/entities/Customer/import/json",
+      "body": [
+        {
+          "firstName": "John",
+          "lastName": "Doe",
+          "email": "john.doe@email.com",
+          "phone": "+1-555-0101",
+          "city": "New York",
+          "country": "USA"
+        },
+        {
+          "firstName": "Jane",
+          "lastName": "Smith",
+          "email": "jane.smith@email.com",
+          "phone": "+1-555-0102",
+          "city": "Los Angeles",
+          "country": "USA"
+        },
+        {
+          "firstName": "Bob",
+          "lastName": "Johnson",
+          "email": "bob.johnson@email.com",
+          "phone": "+1-555-0103",
+          "city": "Chicago",
+          "country": "USA"
+        }
+      ]
+    },
+    {
+      "name": "Create sample products",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/entities/Product/import/json",
+      "body": [
+        {
+          "name": "Laptop Pro",
+          "price": "1299.99",
+          "category": "Electronics",
+          "inStock": true
+        },
+        {
+          "name": "Smartphone",
+          "price": "699.99",
+          "category": "Electronics",
+          "inStock": true
+        },
+        {
+          "name": "Tablet",
+          "price": "499.99",
+          "category": "Electronics",
+          "inStock": false
+        }
+      ]
+    },
+    {
+      "name": "Create sample orders",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/entities/Order/import/json",
+      "body": [
+        {
+          "orderNumber": "ORD-001",
+          "customerId": "customer-1",
+          "orderDate": "2024-01-15T10:30:00",
+          "totalAmount": "1299.99",
+          "status": "COMPLETED",
+          "notes": "Express delivery"
+        },
+        {
+          "orderNumber": "ORD-002",
+          "customerId": "customer-2",
+          "orderDate": "2024-01-16T14:20:00",
+          "totalAmount": "699.99",
+          "status": "PENDING",
+          "notes": "Standard delivery"
+        },
+        {
+          "orderNumber": "ORD-003",
+          "customerId": "customer-1",
+          "orderDate": "2024-01-17T09:15:00",
+          "totalAmount": "1999.98",
+          "status": "COMPLETED",
+          "notes": "Bulk order"
+        },
+        {
+          "orderNumber": "ORD-004",
+          "customerId": "customer-3",
+          "orderDate": "2024-01-18T16:45:00",
+          "totalAmount": "499.99",
+          "status": "CANCELLED",
+          "notes": "Customer cancelled"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "Aggregate Orders and Customers - Basic Join",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order", "Customer"],
+        "joinKey": "customerId",
+        "select": {
+          "Order": "orderNumber,totalAmount,status",
+          "Customer": "firstName,lastName,email"
+        },
+        "filters": {}
+      },
+      "expectedResponse": {
+        "rows": [
+          {
+            "orderNumber": "ORD-001",
+            "totalAmount": "1299.99",
+            "status": "COMPLETED",
+            "firstName": "John",
+            "lastName": "Doe",
+            "email": "john.doe@email.com"
+          },
+          {
+            "orderNumber": "ORD-002",
+            "totalAmount": "699.99",
+            "status": "PENDING",
+            "firstName": "Jane",
+            "lastName": "Smith",
+            "email": "jane.smith@email.com"
+          },
+          {
+            "orderNumber": "ORD-003",
+            "totalAmount": "1999.98",
+            "status": "COMPLETED",
+            "firstName": "John",
+            "lastName": "Doe",
+            "email": "john.doe@email.com"
+          },
+          {
+            "orderNumber": "ORD-004",
+            "totalAmount": "499.99",
+            "status": "CANCELLED",
+            "firstName": "Bob",
+            "lastName": "Johnson",
+            "email": "bob.johnson@email.com"
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - Filter by Status",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order", "Customer"],
+        "joinKey": "customerId",
+        "select": {
+          "Order": "orderNumber,totalAmount,status",
+          "Customer": "firstName,lastName,city"
+        },
+        "filters": {
+          "status": "COMPLETED"
+        }
+      },
+      "expectedResponse": {
+        "rows": [
+          {
+            "orderNumber": "ORD-001",
+            "totalAmount": "1299.99",
+            "status": "COMPLETED",
+            "firstName": "John",
+            "lastName": "Doe",
+            "city": "New York"
+          },
+          {
+            "orderNumber": "ORD-003",
+            "totalAmount": "1999.98",
+            "status": "COMPLETED",
+            "firstName": "John",
+            "lastName": "Doe",
+            "city": "New York"
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - Filter by City",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order", "Customer"],
+        "joinKey": "customerId",
+        "select": {
+          "Order": "orderNumber,totalAmount,status",
+          "Customer": "firstName,lastName,city"
+        },
+        "filters": {
+          "city": "Los Angeles"
+        }
+      },
+      "expectedResponse": {
+        "rows": [
+          {
+            "orderNumber": "ORD-002",
+            "totalAmount": "699.99",
+            "status": "PENDING",
+            "firstName": "Jane",
+            "lastName": "Smith",
+            "city": "Los Angeles"
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - Multiple Filters",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order", "Customer"],
+        "joinKey": "customerId",
+        "select": {
+          "Order": "orderNumber,totalAmount,status",
+          "Customer": "firstName,lastName,email,city"
+        },
+        "filters": {
+          "status": "COMPLETED",
+          "city": "New York"
+        }
+      },
+      "expectedResponse": {
+        "rows": [
+          {
+            "orderNumber": "ORD-001",
+            "totalAmount": "1299.99",
+            "status": "COMPLETED",
+            "firstName": "John",
+            "lastName": "Doe",
+            "email": "john.doe@email.com",
+            "city": "New York"
+          },
+          {
+            "orderNumber": "ORD-003",
+            "totalAmount": "1999.98",
+            "status": "COMPLETED",
+            "firstName": "John",
+            "lastName": "Doe",
+            "email": "john.doe@email.com",
+            "city": "New York"
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - Select All Fields",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order", "Customer"],
+        "joinKey": "customerId",
+        "select": {
+          "Order": "*",
+          "Customer": "*"
+        },
+        "filters": {}
+      },
+      "expectedResponse": {
+        "rows": "array",
+        "count": 4
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - No Matching Records",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order", "Customer"],
+        "joinKey": "customerId",
+        "select": {
+          "Order": "orderNumber,totalAmount",
+          "Customer": "firstName,lastName"
+        },
+        "filters": {
+          "status": "NON_EXISTENT_STATUS"
+        }
+      },
+      "expectedResponse": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - Invalid Join Key",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order", "Customer"],
+        "joinKey": "invalidJoinKey",
+        "select": {
+          "Order": "orderNumber",
+          "Customer": "firstName"
+        },
+        "filters": {}
+      },
+      "expectedResponse": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - Missing Required Fields",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order"],
+        "joinKey": "customerId",
+        "select": {
+          "Order": "orderNumber"
+        },
+        "filters": {}
+      },
+      "expectedResponse": {
+        "error": "At least two entities required for aggregation"
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - Empty Entities List",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": [],
+        "joinKey": "customerId",
+        "select": {},
+        "filters": {}
+      },
+      "expectedResponse": {
+        "error": "At least two entities required for aggregation"
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - Missing Join Key",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order", "Customer"],
+        "select": {
+          "Order": "orderNumber",
+          "Customer": "firstName"
+        },
+        "filters": {}
+      },
+      "expectedResponse": {
+        "error": "Join key is required"
+      }
+    },
+    {
+      "name": "Aggregate Non-existent Entities",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["NonExistent1", "NonExistent2"],
+        "joinKey": "id",
+        "select": {
+          "NonExistent1": "field1",
+          "NonExistent2": "field2"
+        },
+        "filters": {}
+      },
+      "expectedResponse": {
+        "error": "Store not found: aggregation-store"
+      }
+    },
+    {
+      "name": "Aggregate Orders and Customers - Complex Filter",
+      "method": "POST",
+      "endpoint": "/stores/aggregation-store/aggregate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "entities": ["Order", "Customer"],
+        "joinKey": "customerId",
+        "select": {
+          "Order": "orderNumber,totalAmount,status,notes",
+          "Customer": "firstName,lastName,email,phone,city"
+        },
+        "filters": {
+          "status": "COMPLETED",
+          "city": "New York"
+        }
+      },
+      "expectedResponse": {
+        "rows": [
+          {
+            "orderNumber": "ORD-001",
+            "totalAmount": "1299.99",
+            "status": "COMPLETED",
+            "notes": "Express delivery",
+            "firstName": "John",
+            "lastName": "Doe",
+            "email": "john.doe@email.com",
+            "phone": "+1-555-0101",
+            "city": "New York"
+          },
+          {
+            "orderNumber": "ORD-003",
+            "totalAmount": "1999.98",
+            "status": "COMPLETED",
+            "notes": "Bulk order",
+            "firstName": "John",
+            "lastName": "Doe",
+            "email": "john.doe@email.com",
+            "phone": "+1-555-0101",
+            "city": "New York"
+          }
+        ],
+        "count": 2
+      }
+    }
+  ]
+}
